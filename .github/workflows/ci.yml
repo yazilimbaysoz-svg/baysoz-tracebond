@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: astral-sh/setup-uv@22695119d769bdb6f7032ad67b9bca0ef8c4a174
+        with:
+          version: "0.14.0"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: uv venv && uv pip install -e . && uv pip install pytest ruff semgrep
+      - name: Tests
+        run: uv run pytest -q
+      - name: Lint
+        run: uv run ruff check --select E,F,W,S,B .
+      - name: Security
+        run: uv run semgrep --config p/default --error .
+      - name: Self-check clean trace
+        run: |
+          printf '%s' '{"resourceSpans":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"ci"}}]},"scopeSpans":[{"spans":[{"traceId":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","spanId":"1111111111111111","name":"root","startTimeUnixNano":"100","endTimeUnixNano":"900","status":{"code":"STATUS_CODE_OK"},"flags":1}]}]}]}' > /tmp/ci-clean.json
+          uv run tracebond check /tmp/ci-clean.json --strict
+
+env:
+  ATTRIBUTION: "Baysöz Labs <baysozlabs@proton.me>"

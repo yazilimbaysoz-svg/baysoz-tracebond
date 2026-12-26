@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "baysoz-tracebond"
+version = "0.1.0"
+description = "Offline OTLP trace structural-integrity oracle for orphan spans, broken links, and trace fragmentation with deterministic SARIF CI gates by Baysöz Labs."
+readme = "README.md"
+requires-python = ">=3.13"
+license = {text = "MIT"}
+authors = [{name = "Baysöz Labs", email = "baysozlabs@proton.me"}]
+keywords = ["opentelemetry", "otlp", "tracing", "observability", "sarif", "ci", "reliability"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: System :: Monitoring",
+]
+dependencies = []
+
+[project.scripts]
+tracebond = "baysoz_tracebond.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/yazilimbaysoz-svg/baysoz-tracebond"
+Repository = "https://github.com/yazilimbaysoz-svg/baysoz-tracebond"
+Issues = "https://github.com/yazilimbaysoz-svg/baysoz-tracebond/issues"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "S", "B"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603"]
